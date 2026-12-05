@@ -1,0 +1,21 @@
+# Build output directories
+Debug/
+Release/
+
+# Compiled binaries and artifacts
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.log
+
+# IDE / OS temporary files
+*.bak
+*.tmp
+Thumbs.db
+.DS_Store

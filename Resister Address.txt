@@ -1,0 +1,11 @@
+Address of Clock control Resister {AHB1ENR}
+0x30 + 0x40023800 =  0x40023830
+
+Address of GPIOA mode Resister
+0x00 + 0x40020000 = 0x40020000 
+
+Address of GPIOA Output resisters
+0x14 + 0x40020000 = 0x40020014
+
+FFFFF3FF
+FFFFFFDF
