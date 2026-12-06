@@ -17,6 +17,11 @@
 #define ENCODER_COUNTS_PER_REV    (ENCODER_DETENTS_PER_REV * 4U) /* 80 quadrature counts/rev */
 #define SPEED_MAX_M_MIN           10.0f       /* Full-scale circular gauge speed (m/min) */
 
+/* USB Virtual COM Port (USART2 PA2/PA3, 115200 baud) output format:
+ *   1 = CSV ("speed,distance\n", e.g. "3.5,1.24\n")
+ *   0 = Human-readable ("Speed: 3.5 m/min | Dist: 1.24 m\n") */
+#define USB_OUTPUT_CSV            1
+
 /* Peripheral base addresses (STM32F446RE) */
 #define RCC_BASE_ADDR             0x40023800UL
 #define GPIOA_BASE_ADDR           0x40020000UL
