@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "main.h"
-#include "ili9341.h"
+#include "ili9488.h"
 
 /* Speed sampling configuration: 20 slots x 20 ms (50 Hz) = 400 ms sliding window */
 #define SAMPLE_PERIOD_US      20000UL
@@ -143,7 +143,7 @@ static void encoder_tim3_init(void)
 }
 
 /**
- * @brief Print signed speed (m/min) and distance (m) using integer math (nano.specs safe).
+ * @brief Send signed speed (m/min) and distance (m) via USB VCP (USART2) and SWV.
  */
 static void print_telemetry(float speed_m_min, float distance_m)
 {
@@ -155,11 +155,19 @@ static void print_telemetry(float speed_m_min, float distance_m)
 	uint32_t abs_s = (spd_t < 0) ? (uint32_t)(-spd_t) : (uint32_t)spd_t;
 	uint32_t abs_d = (dst_c < 0) ? (uint32_t)(-dst_c) : (uint32_t)dst_c;
 
+#if USB_OUTPUT_CSV
+	printf("%s%lu.%lu,%s%lu.%02lu\n",
+	       (spd_t < 0) ? "-" : "",
+	       (unsigned long)(abs_s / 10U), (unsigned long)(abs_s % 10U),
+	       (dst_c < 0) ? "-" : "",
+	       (unsigned long)(abs_d / 100U), (unsigned long)(abs_d % 100U));
+#else
 	printf("Speed: %s%lu.%lu m/min | Dist: %s%lu.%02lu m\n",
 	       (spd_t < 0) ? "-" : "",
 	       (unsigned long)(abs_s / 10U), (unsigned long)(abs_s % 10U),
 	       (dst_c < 0) ? "-" : "",
 	       (unsigned long)(abs_d / 100U), (unsigned long)(abs_d % 100U));
+#endif
 }
 
 int main(void)
@@ -180,16 +188,20 @@ int main(void)
 	usart2_init();
 	timer2_us_init();
 	encoder_tim3_init();
-	ili9341_init();
-	ili9341_draw_static_ui();
+	ili9488_init();
+	ili9488_draw_static_ui();
 
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	last_cnt = (uint16_t)pTIM3->CNT;
 	last_us  = pTIM2->CNT;
 
+#if USB_OUTPUT_CSV
+	printf("speed_m_min,distance_m\n");
+#else
 	printf("Wheel Speedometer Ready (1 in wheel, %u counts/rev). Scale: 0-%u m/min\n",
 	       (unsigned)ENCODER_COUNTS_PER_REV, (unsigned)SPEED_MAX_M_MIN);
+#endif
 	print_telemetry(0.0f, 0.0f);
 
 	while (1)
@@ -260,7 +272,7 @@ int main(void)
 		g_speed_m_min = display_speed;
 		g_distance_m  = distance_m;
 
-		ili9341_update_speed_ui(display_speed, distance_m);
+		ili9488_update_speed_ui(display_speed, distance_m);
 
 		int32_t cur_tenths = (display_speed >= 0.0f) ? (int32_t)(display_speed * 10.0f + 0.5f)
 		                                             : (int32_t)(display_speed * 10.0f - 0.5f);
