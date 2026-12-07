@@ -10,27 +10,43 @@
 
 #include <stdint.h>
 
-/* Wheel & rotary encoder physical configuration */
-#define WHEEL_DIAMETER_MM         25.4f       /* 1 inch wheel diameter */
-#define WHEEL_CIRCUMFERENCE_M     (3.14159265f * (WHEEL_DIAMETER_MM / 1000.0f))
-#define ENCODER_DETENTS_PER_REV   20U         /* Standard KY-040: 20 detents/rev */
-#define ENCODER_COUNTS_PER_REV    (ENCODER_DETENTS_PER_REV * 4U) /* 80 quadrature counts/rev */
-#define SPEED_MAX_M_MIN           10.0f       /* Full-scale circular gauge speed (m/min) */
+/* System clock & bus frequencies (HSI 16 MHz -> PLL 168 MHz) */
+#define SYSCLK_HZ                 168000000UL
+#define AHB_HZ                    168000000UL
+#define APB1_HZ                   42000000UL
+#define APB1_TIM_HZ               84000000UL
+#define APB2_HZ                   84000000UL
 
-/* USB Virtual COM Port (USART2 PA2/PA3, 115200 baud) output format:
- *   1 = CSV ("speed,distance\n", e.g. "3.5,1.24\n")
- *   0 = Human-readable ("Speed: 3.5 m/min | Dist: 1.24 m\n") */
+/* SPI2 baud rate prescaler relative to APB1 (42 MHz):
+ *   0U = /2 (21.0 MHz), 1U = /4 (10.5 MHz), 2U = /8 (5.25 MHz) */
+#define SPI2_BR_PRESCALER         0U
+
+/* Wheel & GHW38 1000 PPR push-pull rotary encoder configuration */
+#define WHEEL_DIAMETER_MM         63.6f       /* 1 inch wheel diameter */
+#define WHEEL_CIRCUMFERENCE_M     (3.14159265f * (WHEEL_DIAMETER_MM / 1000.0f))
+#define ENCODER_PPR               1000U       /* GHW38: 1000 pulses/rev per channel */
+#define ENCODER_QUADRATURE_X      4U          /* TIM3 Encoder Mode 3: 4 edges/pulse */
+#define ENCODER_COUNTS_PER_REV    (ENCODER_PPR * ENCODER_QUADRATURE_X) /* 4000 counts/rev */
+#define SPEED_MAX_M_MIN           50.0f       /* Full-scale circular gauge speed (0-50 m/min) */
+
+/* USB / TTL UART (USART2 PA2/PA3 ST-LINK VCP & USART1 PA9/PA10 D8/D2, 115200 baud):
+ *   1 = CSV ("speed,distance,pulses\n", e.g. "12.5,3.42,17142\n")
+ *   0 = Human-readable ("Speed: 12.5 m/min | Dist: 3.42 m | Pulses: 17142\n") */
 #define USB_OUTPUT_CSV            1
 
 /* Peripheral base addresses (STM32F446RE) */
 #define RCC_BASE_ADDR             0x40023800UL
+#define FLASH_BASE_ADDR           0x40023C00UL
 #define GPIOA_BASE_ADDR           0x40020000UL
 #define GPIOB_BASE_ADDR           0x40020400UL
 #define TIM2_BASE_ADDR            0x40000000UL
 #define TIM3_BASE_ADDR            0x40000400UL
+#define TIM4_BASE_ADDR            0x40000800UL
 #define SPI2_BASE_ADDR            0x40003800UL
+#define USART1_BASE_ADDR          0x40011000UL
 #define USART2_BASE_ADDR          0x40004400UL
 #define SCB_CPACR_ADDR            0xE000ED88UL
+#define NVIC_ISER0_ADDR           0xE000E100UL
 #define SYST_CSR_ADDR             0xE000E010UL
 #define SYST_RVR_ADDR             0xE000E014UL
 #define SYST_CVR_ADDR             0xE000E018UL

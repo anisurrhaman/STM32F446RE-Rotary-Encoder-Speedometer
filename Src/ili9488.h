@@ -15,6 +15,6 @@
 
 void ili9488_init(void);
 void ili9488_draw_static_ui(void);
-void ili9488_update_speed_ui(float speed_m_min, float distance_m);
+void ili9488_update_speed_ui(float speed_m_min, float distance_m, int32_t pulse_count);
 
 #endif /* ILI9488_H_ */
